@@ -902,3 +902,7 @@ WSGI-сервер Waitress.
 Дисциплина: «Основы DevOps»
 
 2026 год
+
+## Automatic CI verification
+
+Jenkins automatically detects new commits in the feature/payments branch and runs the CI pipeline.
