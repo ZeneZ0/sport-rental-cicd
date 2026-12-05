@@ -15,10 +15,23 @@ pipeline {
                 checkout scm
 
                 script {
-                    env.IMAGE_TAG = "ci-${env.BUILD_NUMBER}-${env.GIT_COMMIT.take(12)}"
+                    env.GIT_COMMIT = bat(
+                        returnStdout: true,
+                        script: '@git rev-parse HEAD'
+                    ).trim()
+
+                    def shortCommit = env.GIT_COMMIT.take(12)
+
+                    env.IMAGE_TAG = "ci-${env.BUILD_NUMBER}-${shortCommit}"
                     env.APP_IMAGE = "sport-rental-lab2-app:${env.IMAGE_TAG}"
                     env.NGINX_IMAGE = "sport-rental-lab2-nginx:${env.IMAGE_TAG}"
-                    env.TEST_CONTAINER = "sport-rental-lab2-ci-tests-${env.BUILD_NUMBER}-${env.GIT_COMMIT.take(12)}"
+                    env.TEST_CONTAINER = "sport-rental-lab2-ci-tests-${env.BUILD_NUMBER}-${shortCommit}"
+
+                    echo "Git commit: ${env.GIT_COMMIT}"
+                    echo "Image tag: ${env.IMAGE_TAG}"
+                    echo "APP image: ${env.APP_IMAGE}"
+                    echo "NGINX image: ${env.NGINX_IMAGE}"
+                    echo "Test container: ${env.TEST_CONTAINER}"
                 }
 
                 bat 'git log -1 --oneline'
@@ -81,7 +94,7 @@ docker run --name "%TEST_CONTAINER%" --network none --no-healthcheck --pull neve
         stage('Verification') {
             steps {
                 bat 'docker inspect "%TEST_CONTAINER%" --format "{{.State.ExitCode}}"'
-                bat 'docker image ls --filter "reference=sport-rental-lab2-*"'
+                bat 'docker image ls --filter "reference=sport-rental-lab2-*:ci-*"'
 
                 echo 'Docker build and testing completed'
             }
