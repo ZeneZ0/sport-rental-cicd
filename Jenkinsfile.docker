@@ -81,7 +81,11 @@ docker compose -p "%CD_PROJECT%" -f docker-compose-ci.yml config --quiet
                 script {
                     bat 'if not exist reports mkdir reports'
 
-                    bat 'if exist reports/results-docker-ci.xml del reports/results-docker-ci.xml'
+                    powershell '''
+                                if (Test-Path 'reports/results-docker-ci.xml') {
+                                Move-Item -LiteralPath 'reports/results-docker-ci.xml' -Destination "reports/results-docker-ci-before-$env:BUILD_NUMBER.xml" -ErrorAction Stop
+                                }
+                                '''
 
                     def testExit = bat(
                         returnStatus: true,
