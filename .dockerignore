@@ -1,0 +1,18 @@
+# Exclude all files by default
+**
+
+# Docker build configuration
+!Dockerfile
+!.dockerignore
+
+# Python dependencies
+!requirements.txt
+
+# Application source code
+!app.py
+!database.py
+
+# Automated tests
+!tests/
+tests/**
+!tests/test_api.py
