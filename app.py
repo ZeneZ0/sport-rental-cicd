@@ -7,7 +7,7 @@ from flask import Flask, request, jsonify
 from database import get_connection, init_db
 
 RESOURCES = {
-    "categories2": ["name"],
+    "categories": ["name"],
     "equipment": ["name", "category_id", "price_per_day"],
     "clients": ["full_name", "phone"],
     "rentals": ["client_id", "equipment_id", "start_date", "end_date", "status"],
