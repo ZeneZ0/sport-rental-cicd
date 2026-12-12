@@ -2,7 +2,7 @@
 import sqlite3
 
 SCHEMA = """
-CREATE TABLE IF NOT EXISTS categories (
+CREATE TABLE IF NOT EXISTS categories2 (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL
 );
@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS equipment (
     name TEXT NOT NULL,
     category_id INTEGER NOT NULL,
     price_per_day REAL NOT NULL CHECK(price_per_day >= 0),
-    FOREIGN KEY(category_id) REFERENCES categories(id)
+    FOREIGN KEY(category_id) REFERENCES categories2(id)
 );
 
 CREATE TABLE IF NOT EXISTS clients (

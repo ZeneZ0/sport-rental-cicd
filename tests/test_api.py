@@ -59,7 +59,7 @@ class SportRentalApiTestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 404)
 
     def create_equipment(self):
-        category_id = self.create_record("categories", {"name": "Winter sports"})
+        category_id = self.create_record("categories2", {"name": "Winter sports"})
         return self.create_record("equipment", {
             "name": "Skis",
             "category_id": category_id,
@@ -112,11 +112,11 @@ class SportRentalApiTestCase(unittest.TestCase):
 
     def test_category_crud(self):
         self.check_crud(
-            "categories", {"name": "Winter sports"}, {"name": "Summer sports"}
+            "categories2", {"name": "Winter sports"}, {"name": "Summer sports"}
         )
 
     def test_equipment_crud(self):
-        category_id = self.create_record("categories", {"name": "Sport"})
+        category_id = self.create_record("categories2", {"name": "Sport"})
         self.check_crud("equipment", {
             "name": "Bicycle", "category_id": category_id, "price_per_day": 500
         }, {"price_per_day": 700})
