@@ -60,8 +60,8 @@ pipeline {
                 bat 'docker compose config --quiet'
 
                 bat '''
-docker compose -p "%CD_PROJECT%" -f docker-compose-ci.yml config --quiet
-'''
+                    docker compose -p "%CD_PROJECT%" -f docker-compose-ci.yml config --quiet
+                    '''
             }
         }
 
@@ -90,8 +90,8 @@ docker compose -p "%CD_PROJECT%" -f docker-compose-ci.yml config --quiet
                     def testExit = bat(
                         returnStatus: true,
                         script: '''
-docker run --name "%TEST_CONTAINER%" --network none --no-healthcheck --pull never -e DB_PATH=/tmp/ci-tests.db --entrypoint python "%APP_IMAGE%" -m pytest -v -p no:cacheprovider --junitxml=/tmp/results.xml
-'''
+                                docker run --name "%TEST_CONTAINER%" --network none --no-healthcheck --pull never -e DB_PATH=/tmp/ci-tests.db --entrypoint python "%APP_IMAGE%" -m pytest -v -p no:cacheprovider --junitxml=/tmp/results.xml
+                                '''
                     )
 
                     bat 'docker cp "%TEST_CONTAINER%:/tmp/results.xml" reports/results-docker-ci.xml'
