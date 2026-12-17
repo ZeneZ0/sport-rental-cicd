@@ -3,53 +3,26 @@ name: sport-rental-lab2-lite
 
 services:
   app:
-    image: ${CD_APP_IMAGE:?CD_APP_IMAGE is required}
+    image: ${CD_APP_IMAGE}
     pull_policy: never
-    restart: unless-stopped
-
-    environment:
-      DB_PATH: /data/rental.db
-
-    expose:
-      - "5000"
-
     volumes:
       - cd-data:/data
-
     networks:
       - backend
 
-    stop_grace_period: 30s
-
   nginx:
-    image: ${CD_NGINX_IMAGE:?CD_NGINX_IMAGE is required}
+    image: ${CD_NGINX_IMAGE}
     pull_policy: never
-    restart: unless-stopped
-
+    ports:
+      - "127.0.0.1:8084:80"
     depends_on:
       app:
         condition: service_healthy
-
-    ports:
-      - "127.0.0.1:8084:80"
-
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - "wget -q -O /dev/null http://127.0.0.1/api/health || exit 1"
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
-
     networks:
       - backend
 
-    stop_grace_period: 30s
-
 networks:
   backend:
-    driver: bridge
 
 volumes:
   cd-data:

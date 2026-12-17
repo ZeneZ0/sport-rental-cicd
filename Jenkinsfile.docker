@@ -3,25 +3,15 @@ pipeline {
     agent any
 
     options {
-        skipDefaultCheckout()
         disableConcurrentBuilds()
-        skipStagesAfterUnstable()
     }
 
     environment {
-        CD_PROJECT = 'sport-rental-lab2-lite'
         CD_APP_IMAGE = "vladk1402/sport-rental-lab2-app:lite-${BUILD_NUMBER}"
         CD_NGINX_IMAGE = "vladk1402/sport-rental-lab2-nginx:lite-${BUILD_NUMBER}"
-        TEST_CONTAINER = "lab2-lite-test-${BUILD_NUMBER}"
     }
 
     stages {
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
-
         stage('Build') {
             steps {
                 bat 'docker build -t "%CD_APP_IMAGE%" .'
@@ -31,36 +21,14 @@ pipeline {
 
         stage('Test') {
             steps {
-                bat 'if not exist reports mkdir reports'
-                script {
-                    def result = bat(
-                        returnStatus: true,
-                        script: 'docker run --name "%TEST_CONTAINER%" --network none --no-healthcheck -e DB_PATH=/tmp/test.db --entrypoint python "%CD_APP_IMAGE%" -m pytest -v --junitxml=/tmp/results.xml'
-                    )
-                    bat 'docker cp "%TEST_CONTAINER%:/tmp/results.xml" reports/results.xml'
-                    junit 'reports/results.xml'
-
-                    if (result != 0) {
-                        error('Tests failed')
-                    }
-                }
+                bat 'docker run --rm --network none --no-healthcheck -e DB_PATH=/tmp/test.db --entrypoint python "%CD_APP_IMAGE%" -m pytest -v -p no:cacheprovider'
             }
         }
 
         stage('Push') {
             steps {
-                withCredentials([usernamePassword(
-                    credentialsId: 'dockerhub-lab2',
-                    usernameVariable: 'DH_USER',
-                    passwordVariable: 'DH_TOKEN'
-                )]) {
-                    powershell '''
-                        $env:DH_TOKEN | docker login -u $env:DH_USER --password-stdin
-                        if ($LASTEXITCODE -ne 0) { exit 1 }
-                    '''
-                    bat 'docker push "%CD_APP_IMAGE%"'
-                    bat 'docker push "%CD_NGINX_IMAGE%"'
-                }
+                bat 'docker push "%CD_APP_IMAGE%"'
+                bat 'docker push "%CD_NGINX_IMAGE%"'
             }
         }
 
@@ -68,7 +36,7 @@ pipeline {
             steps {
                 bat 'docker pull "%CD_APP_IMAGE%"'
                 bat 'docker pull "%CD_NGINX_IMAGE%"'
-                bat 'docker compose -p "%CD_PROJECT%" -f docker-compose-ci.yml up -d --no-build --pull never --wait --wait-timeout 180'
+                bat 'docker compose -f docker-compose-ci.yml up -d --wait'
             }
         }
 
@@ -76,15 +44,6 @@ pipeline {
             steps {
                 bat 'curl.exe --noproxy "*" -f http://127.0.0.1:8084/api/health'
             }
-        }
-    }
-
-    post {
-        success {
-            echo 'CI/CD SUCCESS'
-        }
-        failure {
-            echo 'CI/CD FAILED'
         }
     }
 }
