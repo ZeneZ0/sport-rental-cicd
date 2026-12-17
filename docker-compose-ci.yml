@@ -1,4 +1,5 @@
-name: sport-rental-lab2-cd
+
+name: sport-rental-lab2-lite
 
 services:
   app:
@@ -30,7 +31,7 @@ services:
         condition: service_healthy
 
     ports:
-      - "127.0.0.1:8082:80"
+      - "127.0.0.1:8084:80"
 
     healthcheck:
       test:
