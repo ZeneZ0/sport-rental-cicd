@@ -1,0 +1,28 @@
+
+name: sport-rental-lab2-lite
+
+services:
+  app:
+    image: ${CD_APP_IMAGE}
+    pull_policy: never
+    volumes:
+      - cd-data:/data
+    networks:
+      - backend
+
+  nginx:
+    image: ${CD_NGINX_IMAGE}
+    pull_policy: never
+    ports:
+      - "127.0.0.1:8084:80"
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - backend
+
+networks:
+  backend:
+
+volumes:
+  cd-data:

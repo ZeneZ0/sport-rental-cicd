@@ -1,0 +1,49 @@
+
+pipeline {
+    agent any
+
+    options {
+        disableConcurrentBuilds()
+    }
+
+    environment {
+        CD_APP_IMAGE = "vladk1402/sport-rental-lab2-app:lite-${BUILD_NUMBER}"
+        CD_NGINX_IMAGE = "vladk1402/sport-rental-lab2-nginx:lite-${BUILD_NUMBER}" 
+    }
+
+    stages {
+        stage('Build') {
+            steps {
+                bat 'docker build -t "%CD_APP_IMAGE%" .'
+                bat 'docker build -t "%CD_NGINX_IMAGE%" nginx'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                bat 'docker run --rm --network none --no-healthcheck -e DB_PATH=/tmp/test.db --entrypoint python "%CD_APP_IMAGE%" -m pytest -v -p no:cacheprovider'
+            }
+        }
+
+        stage('Push') {
+            steps {
+                bat 'docker push "%CD_APP_IMAGE%"'
+                bat 'docker push "%CD_NGINX_IMAGE%"'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                bat 'docker pull "%CD_APP_IMAGE%"'
+                bat 'docker pull "%CD_NGINX_IMAGE%"'
+                bat 'docker compose -f docker-compose-ci.yml up -d --wait'
+            }
+        }
+
+        stage('Healthcheck') {
+            steps {
+                bat 'curl.exe --noproxy "*" -f http://127.0.0.1:8084/api/health'
+            }
+        }
+    }
+}
