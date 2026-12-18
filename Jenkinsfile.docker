@@ -8,7 +8,7 @@ pipeline {
 
     environment {
         CD_APP_IMAGE = "vladk1402/sport-rental-lab2-app:lite-${BUILD_NUMBER}"
-        CD_NGINX_IMAGE = "vladk1402/sport-rental-lab2-nginx:lite-${BUILD_NUMBER}"
+        CD_NGINX_IMAGE = "vladk1402/sport-rental-lab2-nginx:lite-${BUILD_NUMBER}" 
     }
 
     stages {
